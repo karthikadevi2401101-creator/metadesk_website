@@ -1,0 +1,233 @@
+/* ============ GLOBAL RESET ============ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    color: #333;
+    line-height: 1.5;
+}
+
+/* ============ HEADER ============ */
+header {
+    background: #1a73e8;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav a {
+    color: white;
+    margin: 0 12px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.25s;
+}
+
+nav a:hover {
+    opacity: 0.8;
+}
+
+/* ============ HERO SECTION ============ */
+.hero {
+    text-align: center;
+    padding: 90px 20px;
+    background: white;
+}
+
+.hero h2 {
+    font-size: 38px;
+    color: #1a73e8;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 18px;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* ============ BASE BUTTON (NEUTRAL — IMPORTANT FIX) ============ */
+button {
+    padding: 12px 22px;
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 15px;
+    transition: 0.25s;
+}
+
+/* Button Variants (Use These Instead of Raw button color) */
+.btn-primary {
+    background: #1a73e8;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #155cc0;
+}
+
+.btn-light {
+    background: white;
+    color: #1a73e8;
+}
+
+.btn-light:hover {
+    background: #eef4ff;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid white;
+    color: white;
+}
+
+.btn-outline:hover {
+    background: white;
+    color: #1a73e8;
+}
+
+/* ============ GENERAL SECTIONS ============ */
+.info {
+    padding: 50px 20px;
+    text-align: center;
+}
+
+/* ============ FOOTER ============ */
+footer {
+    background: #222;
+    color: white;
+    text-align: center;
+    padding: 12px;
+    margin-top: 40px;
+}
+
+/* ============ CARDS ============ */
+.card,
+.project-card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+    transition: 0.25s;
+    height: fit-content;
+}
+
+.card:hover,
+.project-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+}
+
+.card h3,
+.project-card h3 {
+    color: #1a73e8;
+    margin-bottom: 8px;
+}
+
+/* ============ DASHBOARD LAYOUT ============ */
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.dashboard-sidebar {
+    width: 240px;
+    background: #0f172a;
+    color: white;
+    padding: 25px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.dashboard-sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.dashboard-sidebar a:hover {
+    background: #1e293b;
+    color: white;
+}
+
+.dashboard-main {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+/* Project Grid */
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+/* ============ FILTER CHIPS ============ */
+.filter-btn {
+    padding: 8px 16px;
+    margin-right: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: #1a73e8;
+    color: white;
+}
+
+/* ============ WORKSPACE ============ */
+.workspace-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.workspace-container {
+    max-width: 900px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0px 5px 20px rgba(0,0,0,0.08);
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 768px) {
+
+    header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    nav {
+        margin-top: 10px;
+    }
+
+    .dashboard-sidebar {
+        display: none;
+    }
+
+    .dashboard-main {
+        padding: 20px;
+    }
+
+    .project-grid {
+        grid-template-columns: 1fr;
+    }
+}

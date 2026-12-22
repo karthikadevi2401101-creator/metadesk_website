@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Worklytics Recruiter Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+
+<style>
+
+body{
+font-family:'Inter',sans-serif;
+margin:0;
+}
+
+.dashboard-layout{
+display:flex;
+min-height:100vh;
+}
+
+/* Sidebar */
+
+.dashboard-sidebar{
+width:240px;
+background:#0f172a;
+color:white;
+padding:25px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+}
+
+.sidebar-top h2{
+margin-bottom:30px;
+}
+
+.dashboard-sidebar a{
+display:block;
+color:#cbd5e1;
+text-decoration:none;
+padding:12px;
+border-radius:6px;
+margin-bottom:8px;
+transition:0.2s;
+}
+
+.dashboard-sidebar a:hover{
+background:#1e293b;
+color:white;
+}
+
+.logout-btn{
+background:#ef4444;
+border:none;
+padding:10px;
+border-radius:6px;
+color:white;
+cursor:pointer;
+}
+
+/* Main */
+
+.dashboard-main{
+flex:1;
+background:#f1f5f9;
+padding:30px;
+}
+
+.dashboard-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+}
+
+.create-btn{
+background:#1a73e8;
+color:white;
+border:none;
+padding:12px 18px;
+border-radius:6px;
+cursor:pointer;
+}
+
+/* Projects */
+
+.project-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+gap:20px;
+}
+
+.project-card{
+background:white;
+padding:22px;
+border-radius:10px;
+box-shadow:0 5px 18px rgba(0,0,0,0.06);
+transition:0.3s;
+}
+
+.project-card:hover{
+transform:translateY(-5px);
+}
+
+.open-btn{
+background:#0f172a;
+color:white;
+border:none;
+padding:10px 14px;
+border-radius:5px;
+cursor:pointer;
+margin-top:10px;
+}
+
+.user-info{
+margin-bottom:20px;
+font-weight:500;
+color:#1a73e8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+<!-- Sidebar -->
+
+<aside class="dashboard-sidebar">
+
+<div class="sidebar-top">
+
+<h2>Worklytics</h2>
+
+<a href="recruiter-dashboard.html">🏠 Dashboard</a>
+
+<a href="freelancers.html">👨‍💻 Hire Talent</a>
+
+<a href="#">📊 Reports</a>
+
+<a href="#">⚙ Settings</a>
+
+</div>
+
+<button class="logout-btn" onclick="logout()">Logout</button>
+
+</aside>
+
+<!-- Main -->
+
+<main class="dashboard-main">
+
+<div class="user-info" id="userInfo"></div>
+
+<div class="dashboard-header">
+
+<h1>Your Workspaces</h1>
+
+<button class="create-btn"
+onclick="window.location.href='freelancers.html'">
+
++ Create Project
+
+</button>
+
+</div>
+
+<div id="projectList" class="project-grid"></div>
+
+</main>
+
+</div>
+
+
+<script type="module">
+
+import { auth, db } from "./js/firebase.js";
+
+import {
+onAuthStateChanged,
+signOut
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+collection,
+query,
+where,
+getDocs,
+doc,
+getDoc
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+
+const userInfo=document.getElementById("userInfo");
+const projectList=document.getElementById("projectList");
+
+
+/* AUTH CHECK */
+
+onAuthStateChanged(auth, async (user)=>{
+
+if(!user){
+
+window.location.href="login.html";
+return;
+
+}
+
+/* Check role */
+
+const userDoc=await getDoc(doc(db,"users",user.uid));
+const userData=userDoc.data();
+
+if(userData.role!=="recruiter"){
+
+window.location.href="freelancer-dashboard.html";
+return;
+
+}
+
+userInfo.innerText="Welcome, "+userData.name;
+
+/* Load Workspaces */
+
+loadWorkspaces(user.uid);
+
+});
+
+
+/* LOAD WORKSPACES */
+
+async function loadWorkspaces(uid){
+
+projectList.innerHTML="";
+
+const q=query(
+collection(db,"workspaces"),
+where("ownerId","==",uid)
+);
+
+const querySnapshot=await getDocs(q);
+
+if(querySnapshot.empty){
+
+projectList.innerHTML="<p>No workspaces yet.</p>";
+return;
+
+}
+
+querySnapshot.forEach((docSnap)=>{
+
+const data=docSnap.data();
+
+projectList.innerHTML+=`
+
+<div class="project-card">
+
+<h3>${data.name}</h3>
+
+<p>Freelancer: ${data.freelancerName || "Unknown"}</p>
+
+<button class="open-btn"
+onclick="openWorkspace('${docSnap.id}')">
+
+Open Workspace
+
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+
+/* OPEN WORKSPACE */
+
+window.openWorkspace=function(id){
+
+window.location.href="workspace.html?id="+id;
+
+}
+
+
+/* LOGOUT */
+
+window.logout=async function(){
+
+await signOut(auth);
+
+window.location.href="login.html";
+
+}
+
+</script>
+
+</body>
+</html>

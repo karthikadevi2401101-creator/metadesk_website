@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Hire Talent - Worklytics</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+
+<style>
+body{
+font-family:'Inter',sans-serif;
+background:#f1f5f9;
+margin:0;
+}
+
+/* Header */
+
+.marketplace-header{
+background:white;
+padding:25px 40px;
+border-bottom:1px solid #e2e8f0;
+}
+
+.marketplace-header h1{
+margin:0;
+}
+
+.search-bar{
+margin-top:15px;
+}
+
+.search-bar input{
+width:100%;
+max-width:400px;
+padding:10px;
+border-radius:6px;
+border:1px solid #cbd5e1;
+}
+
+/* Freelancer Grid */
+
+.freelancer-grid{
+padding:20px 40px;
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+gap:20px;
+}
+
+/* Card */
+
+.freelancer-card{
+background:white;
+padding:22px;
+border-radius:12px;
+box-shadow:0 6px 20px rgba(0,0,0,0.05);
+transition:0.3s;
+}
+
+.freelancer-card:hover{
+transform:translateY(-6px);
+}
+
+.freelancer-card h3{
+margin-bottom:5px;
+}
+
+.role{
+color:#1a73e8;
+font-weight:500;
+margin-bottom:10px;
+}
+
+.skills{
+font-size:13px;
+color:#64748b;
+margin-bottom:15px;
+}
+
+.hire-btn{
+background:#1a73e8;
+color:white;
+border:none;
+padding:10px 14px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.hire-btn:hover{
+background:#155cc0;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Header -->
+
+<div class="marketplace-header">
+<h1>Hire Talent</h1>
+
+<div class="search-bar">
+<input type="text" placeholder="Search skills or roles">
+</div>
+
+</div>
+
+<!-- Freelancer Grid -->
+
+<div class="freelancer-grid" id="freelancerGrid">
+
+<!-- Firebase will load freelancers here -->
+
+</div>
+
+
+<script type="module">
+
+import { auth, db } from "./js/firebase.js";
+
+import {
+collection,
+query,
+where,
+getDocs,
+addDoc
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const grid=document.getElementById("freelancerGrid");
+
+
+/* LOAD FREELANCERS */
+
+async function loadFreelancers(){
+
+const q=query(
+collection(db,"users"),
+where("role","==","freelancer")
+);
+
+const querySnapshot=await getDocs(q);
+
+grid.innerHTML="";
+
+querySnapshot.forEach((doc)=>{
+
+const data=doc.data();
+
+grid.innerHTML+=`
+
+<div class="freelancer-card">
+
+<h3>${data.name}</h3>
+
+<div class="role">${data.work || "Freelancer"}</div>
+
+<div class="skills">
+Available for collaboration
+</div>
+
+<button class="hire-btn"
+onclick="hireFreelancer('${doc.id}','${data.name}','${data.work}')">
+
+Hire & Create Workspace
+
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+loadFreelancers();
+
+
+/* HIRE FREELANCER */
+
+window.hireFreelancer=async function(freelancerId,name,work){
+
+const user=auth.currentUser;
+
+if(!user){
+alert("Please login first");
+return;
+}
+
+const projectName=prompt("Enter Project Name");
+
+if(!projectName) return;
+
+await addDoc(collection(db,"workspaces"),{
+
+name:projectName,
+freelancerId:freelancerId,
+freelancerName:name,
+work:work,
+ownerId:user.uid,
+createdAt:new Date()
+
+});
+
+alert("Workspace Created Successfully!");
+
+window.location.href="recruiter-dashboard.html";
+
+};
+
+</script>
+
+</body>
+</html>

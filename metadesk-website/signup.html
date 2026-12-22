@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Sign Up - Worklytics</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+
+<style>
+body{
+font-family:'Inter',sans-serif;
+margin:0;
+background:#f1f5f9;
+}
+
+.signup-container{
+display:flex;
+min-height:100vh;
+}
+
+.signup-left{
+flex:1;
+background:linear-gradient(135deg,#1a73e8,#4f9cff);
+color:white;
+padding:60px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+}
+
+.signup-right{
+flex:1;
+background:white;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.signup-card{
+width:360px;
+}
+
+.form-group{
+margin-bottom:16px;
+}
+
+input{
+width:100%;
+padding:11px;
+border-radius:6px;
+border:1px solid #cbd5e1;
+}
+
+.role-select{
+display:flex;
+gap:10px;
+margin-top:10px;
+}
+
+.role-card{
+flex:1;
+padding:14px;
+border:1px solid #cbd5e1;
+border-radius:8px;
+text-align:center;
+cursor:pointer;
+}
+
+.role-card.active{
+border-color:#1a73e8;
+background:#eef5ff;
+}
+
+.signup-btn{
+width:100%;
+margin-top:20px;
+padding:12px;
+background:#1a73e8;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="signup-container">
+
+<div class="signup-left">
+<h1>Join Worklytics</h1>
+<p>Create your workspace and start collaborating instantly.</p>
+</div>
+
+<div class="signup-right">
+<div class="signup-card">
+
+<h2>Create Your Account</h2>
+
+<div class="form-group">
+<input type="text" id="name" placeholder="Full Name">
+</div>
+
+<div class="form-group">
+<input type="email" id="email" placeholder="Email">
+</div>
+
+<div class="form-group">
+<input type="password" id="password" placeholder="Password">
+</div>
+
+<!-- WORK FIELD (ONLY FOR FREELANCERS) -->
+<div class="form-group" id="workField" style="display:none;">
+<input type="text" id="work" placeholder="Your Skill / Work (Example: Flutter Developer)">
+</div>
+
+<div class="role-select">
+<div class="role-card" onclick="selectRole('recruiter', this)">Recruiter</div>
+<div class="role-card" onclick="selectRole('freelancer', this)">Freelancer</div>
+</div>
+
+<button class="signup-btn" onclick="registerUser()">Create Account</button>
+
+</div>
+</div>
+
+</div>
+
+<script type="module">
+
+import { auth, db } from "./js/firebase.js";
+
+import { createUserWithEmailAndPassword }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import { doc, setDoc }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+let selectedRole="";
+
+window.selectRole=function(role,el){
+
+selectedRole=role;
+
+document.querySelectorAll(".role-card")
+.forEach(c=>c.classList.remove("active"));
+
+el.classList.add("active");
+
+/* SHOW WORK FIELD ONLY FOR FREELANCERS */
+
+if(role==="freelancer"){
+document.getElementById("workField").style.display="block";
+}else{
+document.getElementById("workField").style.display="none";
+}
+
+};
+
+window.registerUser=async function(){
+
+const name=document.getElementById("name").value;
+const email=document.getElementById("email").value;
+const password=document.getElementById("password").value;
+const work=document.getElementById("work")?.value || "";
+
+if(!name || !email || !password || !selectedRole){
+alert("Please fill all fields");
+return;
+}
+
+try{
+
+const userCred=await createUserWithEmailAndPassword(auth,email,password);
+
+await setDoc(doc(db,"users",userCred.user.uid),{
+
+name:name,
+email:email,
+role:selectedRole,
+work:work,
+createdAt:new Date()
+
+});
+
+alert("Account created successfully!");
+
+if(selectedRole==="recruiter"){
+window.location.href="recruiter-dashboard.html";
+}else{
+window.location.href="freelancer-dashboard.html";
+}
+
+}catch(error){
+alert(error.message);
+}
+
+};
+
+</script>
+
+</body>
+</html>
